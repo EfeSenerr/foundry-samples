@@ -1,0 +1,35 @@
+[project]
+name = "foundry-customer-demos"
+version = "0.1.0"
+description = "Eleven Entra-authenticated Microsoft Agent Framework customer demos"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "agent-framework-core==1.26.0",
+    "agent-framework-foundry==1.16.2",
+    "agent-framework-devui==1.0.0b261112",
+    "agent-framework-orchestrations==1.4.2",
+    "azure-identity>=1.25,<2",
+    "python-dotenv>=1.1,<2",
+    "pydantic>=2.12,<3",
+    "mcp>=2.2,<3",
+    "tenacity>=9.1.4,<10",
+    "httpx>=0.28,<1",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.14,<1"]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'win32'"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

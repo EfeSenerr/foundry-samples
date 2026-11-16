@@ -1,0 +1,9 @@
+{
+  "name": "foundry-customer-demos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pinned standalone WorkIQ MCP server for demo 09",
+  "dependencies": {
+    "@microsoft/workiq": "1.0.1"
+  }
+}

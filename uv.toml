@@ -1,0 +1,6 @@
+prerelease = "if-necessary"
+
+[[index]]
+name = "microsoft-package-proxy"
+url = "https://packagefeedproxy.microsoft.io/pypi/simple/"
+default = true
