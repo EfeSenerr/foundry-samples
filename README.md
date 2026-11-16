@@ -1,13 +1,14 @@
-# Foundry customer demos: 00-10
+# Foundry customer demos: 00-12
 
-Eleven small Python demos adapted from Microsoft's
+Thirteen Python demos adapted from Microsoft's
 [Agent Framework samples](https://github.com/microsoft/agent-framework/tree/main/python/samples).
 Run the demos against **your own Microsoft Foundry project and model deployment**
 with **Microsoft Entra authentication through Azure CLI**. No API keys.
 
-These are local Agent Framework applications, not deployments of hosted agents.
-They do not provision Azure infrastructure, create remote agent definitions, or
-modify your existing deployments. Model inference consumes your existing deployment quota.
+Demos **00-10** run locally and do not provision infrastructure or remote agents.
+Demos **11-12** add deployable **Foundry hosted agents** using the Responses API;
+demo 12 also creates a documentation-only Foundry Toolbox when explicitly deployed.
+Model inference consumes your deployment quota; hosted runtimes incur Azure charges.
 
 ## Setup on Windows
 
@@ -50,7 +51,10 @@ WorkIQ is pinned locally; demos never download `@latest` during a presentation.
 Optionally set `AZURE_SUBSCRIPTION_ID` to select a subscription without changing
 your global Azure CLI default. To sign into a different directory, use
 `az login --tenant <tenant-id>` and set `AZURE_TENANT_ID` in `.env`.
-The code uses `AzureCliCredential`, not a credential chain that might pick an API key.
+When a subscription is configured, its directory determines the token tenant;
+the code does not also pass `--tenant`, which Azure CLI rejects for token requests.
+Local code uses `AzureCliCredential`, not a credential chain that might pick an API key.
+Hosted code uses its platform-provided Entra agent identity through `ManagedIdentityCredential`.
 
 ## Demo menu
 
@@ -70,6 +74,8 @@ Run commands from this folder. All port, vessel, and container records are
 | 08 | Local MCP server | `uv run python .\08_local_mcp.py` | Start a separate stdio server, discover two tools, and ground the response in their results. |
 | 09 | WorkIQ | `uv run python .\09_workiq.py` | The agent calls the standalone WorkIQ MCP server; the default check requests no workplace data. |
 | 10 | DevUI | `uv run python .\10_devui.py` | Chat and inspect tool calls in a browser at `http://127.0.0.1:8090`. |
+| 11 | [Hosted basics](11_hosted_basic/README.md) | [Hosted setup below](#hosted-demos-11-12) | The same agent behind a Responses endpoint: streaming, stored responses, and conversation history. |
+| 12 | [Hosted Foundry Toolbox](12_hosted_toolbox/README.md) | [Hosted setup below](#hosted-demos-11-12) | A hosted agent calls centrally managed Microsoft Learn tools and cites documentation. |
 
 For a short customer walkthrough: **00 -> 02 -> 05 -> 06 -> 08 -> 10**.
 
@@ -155,7 +161,7 @@ uv run python .\10_devui.py --port 8091
 uv run python .\smoke_test.py
 ```
 
-This makes real calls using **the configured deployment**, including WorkIQ.
+This rehearses **00-10** with real calls using **the configured deployment**, including WorkIQ.
 It exits nonzero if any demo fails. It verifies actual behavior, not imports:
 tool execution, session isolation, all structured fields, both approval decisions,
 each multi-agent participant, local MCP facts, and WorkIQ's returned connection marker.
@@ -180,6 +186,121 @@ uv run pytest
 ```
 
 See `SOURCES.md` for exact upstream paths, revision, license, and adaptations.
+
+## Hosted demos 11-12
+
+These are two independent azd projects. Each includes its own `azure.yaml`, source,
+and pinned direct `requirements.txt` dependencies. No Docker or ACR is required:
+Foundry builds the Python 3.13 code remotely. Hosted samples use the same Agent
+Framework versions as the local collection; the root `uv.lock` supports local rehearsal.
+Remote builds resolve transitive dependencies separately from that Windows-only lock.
+
+Install [Azure Developer CLI](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd),
+then sign in yourself and install the hosting/toolbox extensions:
+
+```powershell
+azd auth login --tenant-id <your-tenant-id>
+azd extension install azure.ai.agents
+azd extension install azure.ai.toolboxes
+```
+
+Configure **each** project using your existing Foundry project. These commands do
+not create a Foundry project or model. Start with demo 11; repeat with
+`$demo = ".\12_hosted_toolbox"` and a distinct local environment name for demo 12.
+
+```powershell
+$demo = ".\11_hosted_basic"
+azd env new customer-demo-11 -C $demo --subscription <your-subscription-id> --location <your-project-region> --no-prompt
+azd env set AZURE_AI_PROJECT_ENDPOINT "https://your-foundry-resource.services.ai.azure.com/api/projects/your-project" -C $demo
+azd env set AZURE_AI_PROJECT_ID "<your-project-ARM-resource-id>" -C $demo
+azd env set AZURE_TENANT_ID "<your-tenant-id>" -C $demo
+azd env set AZURE_AI_MODEL_DEPLOYMENT_NAME "<your-existing-model-deployment>" -C $demo
+```
+
+Keep the deployment name aligned with `FOUNDRY_MODEL` in your root `.env`.
+azd stores these project-specific values under ignored `.azure` directories.
+The YAML contains no personal project, subscription, tenant, or model defaults.
+Use a project/region with hosted-agent availability and sufficient deployment permissions.
+
+### Local rehearsal
+
+From the repository root, demo 11 needs only the configured `.env` and Azure CLI
+sign-in. It binds to loopback at port 8088; stop it with **Ctrl+C**.
+
+```powershell
+uv run python .\11_hosted_basic\src\agent-framework-agent-basic-responses\main.py
+```
+
+In another terminal:
+
+```powershell
+azd ai agent invoke demo-11-hosted-basic -C .\11_hosted_basic --local "Explain berth planning in two sentences."
+```
+
+Demo 12 requires a real toolbox, even when the agent runs locally. The following
+**creates a dedicated Azure toolbox** exposing only public Microsoft Learn tools;
+it does not connect to WorkIQ, private documents, GitHub credentials, or write APIs.
+Only run it when you intend to create that resource.
+
+```powershell
+azd deploy demo-12-learn-tools -C .\12_hosted_toolbox --no-prompt
+azd ai toolbox show demo-12-learn-tools -C .\12_hosted_toolbox --output json
+$env:TOOLBOX_NAME = "demo-12-learn-tools"
+uv run python .\12_hosted_toolbox\src\agent-framework-agent-with-foundry-toolbox-responses\main.py
+```
+
+Alternatively, set `TOOLBOX_ENDPOINT` to the real MCP endpoint returned by
+`toolbox show`; it takes precedence over `TOOLBOX_NAME`. Never paste bearer tokens
+into `.env` or prompts. Local `/responses` is loopback-only but **not HTTP-authenticated**:
+do not expose or tunnel this development server.
+
+The separate automated rehearsal starts/stops both local hosts and makes real
+inference/tool calls. It does **not** create or deploy resources:
+
+```powershell
+$env:TOOLBOX_NAME = "demo-12-learn-tools"
+uv run python .\smoke_test_hosted.py
+# Or just the basic host, without a toolbox prerequisite:
+uv run python .\smoke_test_hosted.py --only 11
+```
+
+It verifies stored-response retrieval, random-reference recall, fresh-request
+isolation, exact SSE text, an actual toolbox call, and a Learn citation. Its
+ignored report is `artifacts\readiness-hosted-local.json`, not a cloud-deployment result.
+
+### Deploy and demonstrate in Foundry
+
+These commands create **billable hosted agent versions** in your selected project.
+Demo 12 depends on the toolbox above. They do not provision a new model or project.
+
+```powershell
+azd deploy demo-11-hosted-basic -C .\11_hosted_basic --no-prompt
+azd deploy demo-12-hosted-toolbox -C .\12_hosted_toolbox --no-prompt
+azd ai agent show demo-11-hosted-basic -C .\11_hosted_basic --output json
+azd ai agent show demo-12-hosted-toolbox -C .\12_hosted_toolbox --output json
+azd ai agent invoke demo-11-hosted-basic -C .\11_hosted_basic --new-session "Explain berth planning briefly."
+azd ai agent invoke demo-12-hosted-toolbox -C .\12_hosted_toolbox --new-session "Search Microsoft Learn for Foundry hosted-agent managed identity and cite the documentation."
+```
+
+Open the **playground URL returned by `agent show`** for the customer walkthrough.
+The server uses request-owned clients and propagates the hosting request context.
+The deployed identity obtains Entra tokens; no CLI login or API key is packaged.
+The platform identity is distinct from your interactive CLI identity and the project
+managed identity. If it needs additional access, grant only the required scoped RBAC
+role after reviewing the error; the samples do not silently assign roles.
+
+Responses history is managed by the host, not a second model-side history store.
+`previous_response_id` and conversation history require the same hosted sandbox;
+azd manages its saved session/conversation. Use `--new-session` to reset. This demo
+does not promise durable in-flight recovery after a crash. Keep synthetic inputs
+on customer screens.
+
+Each redeploy creates an immutable version, and toolbox changes create versions
+too. Stop/delete demo sessions and remove the demo agents/toolbox in Foundry when
+finished to avoid leaving billable runtime resources. Do not delete the shared
+project or existing model deployment. Optional evaluations are not run automatically;
+use `azd ai eval generate` when you decide to set them up.
+If Application Insights is configured, hosted traces can take 1-5 minutes to appear.
 
 ## Sharing and license
 

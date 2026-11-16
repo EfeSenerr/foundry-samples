@@ -30,7 +30,7 @@ def create_client() -> FoundryChatClient:
     """Use the signed-in Azure CLI account, never an API key or credential fallback."""
     validate_configuration()
     credential = AzureCliCredential(
-        tenant_id=os.getenv("AZURE_TENANT_ID"),
+        tenant_id=None if SUBSCRIPTION else os.getenv("AZURE_TENANT_ID"),
         subscription=SUBSCRIPTION,
         process_timeout=30,
     )

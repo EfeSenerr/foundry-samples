@@ -22,6 +22,8 @@ moving `main` branch. These demos are adaptations, not unmodified copies.
 | [08 Local MCP](08_local_mcp.py) | [foundry_chat_client_with_local_mcp.py][source-08] | Separate local stdio server with synthetic tools instead of public HTTP MCP. |
 | [09 WorkIQ](09_workiq.py) | [Local MCP pattern][source-08] + [Microsoft WorkIQ][source-workiq] | Custom integration, not a copied WorkIQ sample; read-only tool allowlist and connection check. |
 | [10 DevUI](10_devui.py) | [in_memory_mode.py][source-10] | Two Foundry agents, synthetic berth tool, loopback authentication, and streaming compatibility. |
+| [11 Hosted basics](11_hosted_basic/src/agent-framework-agent-basic-responses/main.py) | [responses/basic/main.py][source-11] | Request-owned Entra clients, port-operations instructions, loopback local binding, and remote Python code deployment. |
+| [12 Hosted Foundry Toolbox](12_hosted_toolbox/src/agent-framework-agent-with-foundry-toolbox-responses/main.py) | [responses/foundry_toolbox/main.py][source-12] | Same request-owned lifecycle, but a dedicated public Microsoft Learn toolbox instead of the upstream mixed-service toolbox. |
 
 [source-00]: https://github.com/microsoft/agent-framework/blob/e2f52bc5a0c4b5e26901f63102fe509e51b48a92/python/samples/01-get-started/01_hello_agent.py
 [source-01]: https://github.com/microsoft/agent-framework/blob/e2f52bc5a0c4b5e26901f63102fe509e51b48a92/python/samples/02-agents/providers/foundry/foundry_chat_client_basic.py
@@ -33,11 +35,34 @@ moving `main` branch. These demos are adaptations, not unmodified copies.
 [source-07]: https://github.com/microsoft/agent-framework/blob/e2f52bc5a0c4b5e26901f63102fe509e51b48a92/python/samples/03-workflows/orchestrations/concurrent_agents.py
 [source-08]: https://github.com/microsoft/agent-framework/blob/e2f52bc5a0c4b5e26901f63102fe509e51b48a92/python/samples/02-agents/providers/foundry/foundry_chat_client_with_local_mcp.py
 [source-10]: https://github.com/microsoft/agent-framework/blob/e2f52bc5a0c4b5e26901f63102fe509e51b48a92/python/samples/02-agents/devui/in_memory_mode.py
+[source-11]: https://github.com/microsoft/agent-framework/blob/e2f52bc5a0c4b5e26901f63102fe509e51b48a92/python/samples/04-hosting/foundry-hosted-agents/responses/basic/main.py
+[source-12]: https://github.com/microsoft/agent-framework/blob/e2f52bc5a0c4b5e26901f63102fe509e51b48a92/python/samples/04-hosting/foundry-hosted-agents/responses/foundry_toolbox/main.py
 [source-workiq]: https://github.com/microsoft/work-iq-mcp
 
 The shared configuration, streaming adapter, synthetic local MCP server, smoke-test
 runner, and regression tests are supporting code added for this demo collection;
 they are not presented as verbatim upstream sample files.
+
+### Hosted deployment scaffolds
+
+The azd projects for 11 and 12 were initialized from the official curated
+[microsoft-foundry/foundry-samples](https://github.com/microsoft-foundry/foundry-samples)
+catalog at revision `28731fe678455c0cf2b440765e4fb097ab634211`:
+
+| Demo | Exact scaffold manifest | Deployment adaptations |
+|---|---|---|
+| 11 | [01-basic/azure.yaml][scaffold-11] | Existing project/model only; Python 3.13 remote code build; no project or model provisioning declarations. |
+| 12 | [04-foundry-toolbox/azure.yaml][scaffold-12] | Same code build plus one documentation-only toolbox; removed PAT, OAuth, language-service connections, web search, and code interpreter. |
+
+[scaffold-11]: https://github.com/microsoft-foundry/foundry-samples/blob/28731fe678455c0cf2b440765e4fb097ab634211/samples/python/hosted-agents/agent-framework/responses/01-basic/azure.yaml
+[scaffold-12]: https://github.com/microsoft-foundry/foundry-samples/blob/28731fe678455c0cf2b440765e4fb097ab634211/samples/python/hosted-agents/agent-framework/responses/04-foundry-toolbox/azure.yaml
+
+The runtime implementations follow the Agent Framework source links above, not
+the catalog's older shared-client implementation. The demos explicitly select
+Azure CLI credentials locally and managed identity when hosted, propagate
+platform headers, and clean up per-request SDK clients. Direct deployment
+dependencies are pinned in each service's `requirements.txt`; the local Windows
+dependency graph remains locked in the root `uv.lock`.
 
 Adaptations:
 
