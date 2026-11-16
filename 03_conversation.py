@@ -23,6 +23,7 @@ async def main() -> None:
         print("\nTurn 2: What is my shipment reference?")
         answer = show_response(await agent.run("What is my shipment reference?", session=session))
         require(reference in answer, "The shared session did not retain the random shipment reference.")
+        
         print("\nFresh session: What is my shipment reference?")
         fresh = show_response(await agent.run("What is my shipment reference?", session=agent.create_session()))
         require(reference not in fresh, "The shipment reference leaked into a different session.")
