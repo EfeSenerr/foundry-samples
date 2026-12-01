@@ -1,5 +1,5 @@
 # Copyright (c) Microsoft. All rights reserved.
-# Adapted from tools/function_tool_with_approval_and_sessions.py; see SOURCES.md.
+# Adapted from tools/function_tool_with_approval_and_sessions.py; see README.md in this folder.
 """Pause a tool call for human approval. The action is an in-memory simulation only."""
 
 import argparse

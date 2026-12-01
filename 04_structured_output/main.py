@@ -1,5 +1,5 @@
 # Copyright (c) Microsoft. All rights reserved.
-# Adapted from providers/openai/client_with_structured_output.py; see SOURCES.md.
+# Adapted from providers/openai/client_with_structured_output.py; see README.md in this folder.
 """Extract a typed, validated object instead of parsing free-form model prose."""
 
 from typing import Literal

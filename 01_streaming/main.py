@@ -1,5 +1,5 @@
 # Copyright (c) Microsoft. All rights reserved.
-# Adapted from providers/foundry/foundry_chat_client_basic.py; see SOURCES.md.
+# Adapted from providers/foundry/foundry_chat_client_basic.py; see README.md in this folder.
 """Stream visible text as it arrives, rather than waiting for the whole answer."""
 
 from agent_framework import Agent

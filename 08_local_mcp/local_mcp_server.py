@@ -1,4 +1,4 @@
-"""A real local stdio MCP server. All port records are explicitly synthetic."""
+"""A real local stdio MCP server for demo 08. All port records are explicitly synthetic."""
 
 import json
 

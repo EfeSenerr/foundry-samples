@@ -1,5 +1,5 @@
 # Copyright (c) Microsoft. All rights reserved.
-# Adapted from 01-get-started/01_hello_agent.py; see SOURCES.md.
+# Adapted from 01-get-started/01_hello_agent.py; see README.md in this folder.
 """One prompt, one Foundry response, authenticated with Entra."""
 
 from agent_framework import Agent

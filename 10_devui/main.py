@@ -1,5 +1,5 @@
 # Copyright (c) Microsoft. All rights reserved.
-# Adapted from devui/in_memory_mode.py; see SOURCES.md.
+# Adapted from devui/in_memory_mode.py; see README.md in this folder.
 """Serve a conversational agent and tool-enabled agent in the local Agent Framework DevUI."""
 
 import argparse

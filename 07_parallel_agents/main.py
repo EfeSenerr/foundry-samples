@@ -1,5 +1,5 @@
 # Copyright (c) Microsoft. All rights reserved.
-# Adapted from orchestrations/concurrent_agents.py; see SOURCES.md.
+# Adapted from orchestrations/concurrent_agents.py; see README.md in this folder.
 """Fan out one scenario to three specialist agents, then aggregate their responses."""
 
 from agent_framework import Agent, AgentResponse

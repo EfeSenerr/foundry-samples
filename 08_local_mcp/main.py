@@ -1,12 +1,13 @@
 # Copyright (c) Microsoft. All rights reserved.
-# Adapted from providers/foundry/foundry_chat_client_with_local_mcp.py; see SOURCES.md.
+# Adapted from providers/foundry/foundry_chat_client_with_local_mcp.py; see README.md in this folder.
 """Launch a separate local MCP process and let Luna call its read-only tools."""
 
 import sys
+from pathlib import Path
 
 from agent_framework import Agent, MCPStdioTool
 
-from demo_support import ROOT, create_client, function_results, require, run_demo, show_response
+from demo_support import create_client, function_results, require, run_demo, show_response
 
 
 async def main() -> None:
@@ -14,7 +15,7 @@ async def main() -> None:
         MCPStdioTool(
             name="local-port-mcp",
             command=sys.executable,
-            args=[str(ROOT / "local_mcp_server.py")],
+            args=[str(Path(__file__).with_name("local_mcp_server.py"))],
             load_prompts=False,
             approval_mode="never_require",
             request_timeout=30,

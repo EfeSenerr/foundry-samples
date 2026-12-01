@@ -58,102 +58,39 @@ Hosted code uses its platform-provided Entra agent identity through `ManagedIden
 
 ## Demo menu
 
-Run commands from this folder. All port, vessel, and container records are
+Every demo has its own numbered folder and README with run instructions,
+adaptation notes, and a link to the **current upstream sample on `main`**.
+The original revision is linked alongside it for provenance; the installed
+dependencies remain pinned.
+
+Run commands from the **repository root**. Demos 00-10 use `python -m` so they
+can import shared root configuration without copying helpers into every folder.
+All port, vessel, and container records are
 **synthetic**, clearly labeled as such. They are not live operational data.
 
 | # | Demo | Run | What to show |
 |---|---|---|---|
-| 00 | Basic agent | `uv run python .\00_basic.py` | One prompt and a real model response using Entra. |
-| 01 | Streaming | `uv run python .\01_streaming.py` | Visible text arrives incrementally. |
-| 02 | Function tools | `uv run python .\02_function_tools.py` | A Python tool supplies berth availability and draft. |
-| 03 | Conversation | `uv run python .\03_conversation.py` | A random shipment reference survives a follow-up but not a fresh session. |
-| 04 | Structured output | `uv run python .\04_structured_output.py` | A notice becomes a typed, validated JSON object. |
-| 05 | Human in the loop | `uv run python .\05_human_in_the_loop.py` | Pause, inspect tool arguments, approve or reject a simulated reservation. |
-| 06 | Sequential agents | `uv run python .\06_sequential_agents.py` | A functional workflow passes a planner's text to a reviewer. |
-| 07 | Parallel agents | `uv run python .\07_parallel_agents.py` | Operations, customer service, and risk specialists assess the same scenario. |
-| 08 | Local MCP server | `uv run python .\08_local_mcp.py` | Start a separate stdio server, discover two tools, and ground the response in their results. |
-| 09 | WorkIQ | `uv run python .\09_workiq.py` | The agent calls the standalone WorkIQ MCP server; the default check requests no workplace data. |
-| 10 | DevUI | `uv run python .\10_devui.py` | Chat and inspect tool calls in a browser at `http://127.0.0.1:8090`. |
+| 00 | [Basic agent](00_basic/README.md) | `uv run python -m 00_basic.main` | One prompt and a real model response using Entra. |
+| 01 | [Streaming](01_streaming/README.md) | `uv run python -m 01_streaming.main` | Visible text arrives incrementally. |
+| 02 | [Function tools](02_function_tools/README.md) | `uv run python -m 02_function_tools.main` | A Python tool supplies berth availability and draft. |
+| 03 | [Conversation](03_conversation/README.md) | `uv run python -m 03_conversation.main` | A random shipment reference survives a follow-up but not a fresh session. |
+| 04 | [Structured output](04_structured_output/README.md) | `uv run python -m 04_structured_output.main` | A notice becomes a typed, validated JSON object. |
+| 05 | [Human in the loop](05_human_in_the_loop/README.md) | `uv run python -m 05_human_in_the_loop.main` | Pause, inspect tool arguments, approve or reject a simulated reservation. |
+| 06 | [Sequential agents](06_sequential_agents/README.md) | `uv run python -m 06_sequential_agents.main` | A functional workflow passes a planner's text to a reviewer. |
+| 07 | [Parallel agents](07_parallel_agents/README.md) | `uv run python -m 07_parallel_agents.main` | Operations, customer service, and risk specialists assess the same scenario. |
+| 08 | [Local MCP server](08_local_mcp/README.md) | `uv run python -m 08_local_mcp.main` | Start a separate stdio server, discover two tools, and ground the response in their results. |
+| 09 | [WorkIQ](09_workiq/README.md) | `uv run python -m 09_workiq.main` | The agent calls the standalone WorkIQ MCP server; the default check requests no workplace data. |
+| 10 | [DevUI](10_devui/README.md) | `uv run python -m 10_devui.main` | Chat and inspect tool calls in a browser at `http://127.0.0.1:8090`. |
 | 11 | [Hosted basics](11_hosted_basic/README.md) | [Hosted setup below](#hosted-demos-11-12) | The same agent behind a Responses endpoint: streaming, stored responses, and conversation history. |
 | 12 | [Hosted Foundry Toolbox](12_hosted_toolbox/README.md) | [Hosted setup below](#hosted-demos-11-12) | A hosted agent calls centrally managed Microsoft Learn tools and cites documentation. |
 
 For a short customer walkthrough: **00 -> 02 -> 05 -> 06 -> 08 -> 10**.
 
-**Original samples:** [SOURCES.md](SOURCES.md) maps every demo to its exact
-upstream source with clickable revision-pinned links and a summary of the changes.
 Demo 09 is a custom WorkIQ integration based on the upstream local-MCP pattern,
 not a copied WorkIQ example.
 
-### Human approval
-
-Demo 05 waits for a real console decision. Enter `y` to approve; any other input
-rejects. Approval stays bound to the issuing `AgentSession`; the sample does not
-disable approval validation. The action changes only an in-memory list, never a
-real berth reservation or Microsoft 365 data.
-
-```powershell
-# Automated rehearsal exercises BOTH approval and rejection.
-uv run python .\05_human_in_the_loop.py --smoke
-```
-
-### WorkIQ: a separate Microsoft 365 sign-in
-
-Azure CLI login is for Foundry, **not** Microsoft 365 WorkIQ. The pinned standalone
-WorkIQ CLI has its own cached account, EULA, license, tenant consent, and network
-requirements. An already connected WorkIQ tool in an editor does not prove that
-the standalone CLI is signed in.
-
-If the demo reports a sign-in or EULA requirement, review the terms and complete
-the relevant step yourself:
-
-```powershell
-node .\node_modules\@microsoft\workiq\bin\workiq.js auth login
-# Only after reviewing and accepting the terms yourself:
-node .\node_modules\@microsoft\workiq\bin\workiq.js accept-eula
-```
-
-These demos never accept terms or grant consent automatically. Set `WORKIQ_ACCOUNT`
-in `.env` only if you need to choose a particular already cached account.
-For licensing or administrator-consent errors, resolve the reported requirement
-with your tenant administrator; Azure role assignments are not a substitute.
-
-The default test asks WorkIQ to return a connection marker without searching
-emails, files, calendar entries, Teams, or personal details. It verifies the
-**integration and authentication**, not enterprise-search relevance.
-
-For a real read-only workplace demonstration, explicitly supply a question:
-
-```powershell
-uv run python .\09_workiq.py --question "Summarize my meetings for today with source references."
-```
-
-**This can display private organizational content. Do not run that command on a
-customer-facing screen using your work account without reviewing the data first.**
-Only WorkIQ's `ask` tool is exposed; entity mutation, sharing, and EULA-acceptance
-tools are excluded. Tenant-dependent retrieval failures are not hidden by fake data.
-
-### DevUI
-
-Start demo 10, open `http://127.0.0.1:8090`, and use the temporary bearer token
-printed by DevUI if prompted. This local UI token is **not an Azure API key**;
-Azure inference still uses Entra. The server binds to loopback only and keeps
-API authentication enabled. Stop it with **Ctrl+C**.
-
-Select **port-demo** and ask:
-
-```text
-When is berth B7 available and what is its maximum draft?
-```
-
-Select **foundry-chat** for normal conversation. There is no WorkIQ connection
-in DevUI, so selecting its demo agents cannot expose your Microsoft 365 data.
-The demos include a tested streaming adapter for the pinned DevUI beta, preventing
-its final response snapshots from duplicating text and tool arguments.
-If port 8090 is occupied:
-
-```powershell
-uv run python .\10_devui.py --port 8091
-```
+Details such as approval decisions, separate WorkIQ sign-in, and DevUI token
+login live in the corresponding demo READMEs.
 
 ## Rehearse before a customer call
 
@@ -172,8 +109,7 @@ tool-backed response, and verifies streamed chat. It stops its own server afterw
 
 The runner writes `artifacts\readiness.json` plus individual logs. Artifacts are
 gitignored; WorkIQ tests never persist a real workplace question's answer.
-`VALIDATION.md` records the checked-in snapshot from setup. Rerun the suite before
-each presentation: cached authentication, tenant policy, preview packages, network,
+Rerun the suite before each presentation: cached authentication, tenant policy, preview packages, network,
 model availability, and throttling can change.
 
 ```powershell
@@ -185,7 +121,8 @@ uv run ruff check .
 uv run pytest
 ```
 
-See `SOURCES.md` for exact upstream paths, revision, license, and adaptations.
+Each demo README explains its checks and limitations alongside its upstream links.
+Live checks are not a guarantee of production readiness or future service availability.
 
 ## Hosted demos 11-12
 
@@ -304,7 +241,9 @@ If Application Insights is configured, hosted traces can take 1-5 minutes to app
 
 ## Sharing and license
 
-The samples are MIT-licensed; see `LICENSE` and `SOURCES.md` for upstream attribution.
+The samples are MIT-licensed; see [LICENSE](LICENSE) and each demo's README for
+upstream attribution. Shared configuration, streaming middleware, local MCP server,
+smoke runners, and regression tests are supporting code added for this collection.
 WorkIQ is a separate dependency under its own terms.
 
 Never commit `.env`, credentials, generated logs, or `artifacts\`. They may contain

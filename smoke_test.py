@@ -9,24 +9,23 @@ import subprocess
 import sys
 import time
 from datetime import UTC, datetime
-from pathlib import Path
 
 import httpx
 
 from demo_support import MODEL, PROJECT_ENDPOINT, ROOT, require
 
 DEMOS = [
-    "00_basic.py",
-    "01_streaming.py",
-    "02_function_tools.py",
-    "03_conversation.py",
-    "04_structured_output.py",
-    "05_human_in_the_loop.py",
-    "06_sequential_agents.py",
-    "07_parallel_agents.py",
-    "08_local_mcp.py",
-    "09_workiq.py",
-    "10_devui.py",
+    "00_basic.main",
+    "01_streaming.main",
+    "02_function_tools.main",
+    "03_conversation.main",
+    "04_structured_output.main",
+    "05_human_in_the_loop.main",
+    "06_sequential_agents.main",
+    "07_parallel_agents.main",
+    "08_local_mcp.main",
+    "09_workiq.main",
+    "10_devui.main",
 ]
 
 
@@ -47,9 +46,9 @@ def stop_process_tree(process: subprocess.Popen) -> None:
     process.wait(timeout=15)
 
 
-def run_console_demo(filename: str, timeout: int) -> tuple[str, str]:
-    arguments = [sys.executable, "-u", str(ROOT / filename)]
-    if filename == "05_human_in_the_loop.py":
+def run_console_demo(module: str, timeout: int) -> tuple[str, str]:
+    arguments = [sys.executable, "-u", "-m", module]
+    if module == "05_human_in_the_loop.main":
         arguments.append("--smoke")
     env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
     process = subprocess.Popen(
@@ -95,7 +94,7 @@ def run_devui_demo(timeout: int) -> tuple[str, str]:
     log_path = ROOT / "artifacts" / "10_devui.server.log"
     with log_path.open("w", encoding="utf-8") as log:
         process = subprocess.Popen(
-            [sys.executable, "-u", str(ROOT / "10_devui.py"), "--port", str(port)],
+            [sys.executable, "-u", "-m", "10_devui.main", "--port", str(port)],
             cwd=ROOT,
             env=env,
             stdout=log,
@@ -177,7 +176,7 @@ def run_devui_demo(timeout: int) -> tuple[str, str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--only", nargs="+", choices=[Path(name).stem[:2] for name in DEMOS])
+    parser.add_argument("--only", nargs="+", choices=[name[:2] for name in DEMOS])
     parser.add_argument("--timeout", type=int, default=240, help="Per-demo inference timeout in seconds.")
     args = parser.parse_args()
     require(args.timeout > 0, "--timeout must be positive.")
@@ -185,21 +184,21 @@ def main() -> None:
     artifacts.mkdir(exist_ok=True)
     results = []
     selected = [name for name in DEMOS if not args.only or name[:2] in args.only]
-    for filename in selected:
-        print(f"Running {filename} on {MODEL} ...", flush=True)
+    for module in selected:
+        print(f"Running {module} on {MODEL} ...", flush=True)
         start = time.monotonic()
         try:
             status, output = (
-                run_devui_demo(args.timeout) if filename == "10_devui.py" else run_console_demo(filename, args.timeout)
+                run_devui_demo(args.timeout) if module == "10_devui.main" else run_console_demo(module, args.timeout)
             )
         except Exception as error:
             # A test runner must record a failure and continue checking the other demos.
             status, output = "FAIL", f"{type(error).__name__}: {error}"
-        log_path = artifacts / f"{Path(filename).stem}.log"
+        log_path = artifacts / f"{module.removesuffix('.main')}.log"
         log_path.write_text(output, encoding="utf-8")
         results.append(
             {
-                "demo": filename,
+                "demo": module,
                 "status": status,
                 "seconds": round(time.monotonic() - start, 1),
                 "log": str(log_path.relative_to(ROOT)),

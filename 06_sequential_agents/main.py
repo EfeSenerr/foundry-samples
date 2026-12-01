@@ -1,5 +1,5 @@
 # Copyright (c) Microsoft. All rights reserved.
-# Adapted from 01-get-started/05b_functional_workflow_with_agents.py; see SOURCES.md.
+# Adapted from 01-get-started/05b_functional_workflow_with_agents.py; see README.md in this folder.
 """Planner -> reviewer: explicitly pass the visible plan between two agents."""
 
 from agent_framework import Agent, workflow

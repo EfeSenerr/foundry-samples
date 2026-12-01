@@ -1,5 +1,5 @@
 # Copyright (c) Microsoft. All rights reserved.
-# Adapted from the Foundry local MCP sample, with Microsoft's standalone WorkIQ server; see SOURCES.md.
+# Adapted from the Foundry local MCP pattern with standalone WorkIQ; see README.md in this folder.
 """Connect to WorkIQ through MCP. Default check does not retrieve workplace content."""
 
 import argparse

@@ -1,5 +1,5 @@
 # Copyright (c) Microsoft. All rights reserved.
-# Adapted from 01-get-started/03_multi_turn.py; see SOURCES.md.
+# Adapted from 01-get-started/03_multi_turn.py; see README.md in this folder.
 """Reuse a local agent session across turns, then show session isolation."""
 
 import secrets

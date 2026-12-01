@@ -38,4 +38,36 @@ replacement snapshots without the DevUI compatibility middleware.
 Automated **local** rehearsal from the root:
 `uv run python .\smoke_test_hosted.py --only 11`.
 It checks real model calls, history, isolation, response retrieval, and SSE output.
-See [source mapping](../SOURCES.md) and [validation boundaries](../VALIDATION.md).
+
+## Upstream sample
+
+[Current Microsoft sample: responses/basic/main.py](https://github.com/microsoft/agent-framework/blob/main/python/samples/04-hosting/foundry-hosted-agents/responses/basic/main.py)
+
+[Revision originally adapted](https://github.com/microsoft/agent-framework/blob/e2f52bc5a0c4b5e26901f63102fe509e51b48a92/python/samples/04-hosting/foundry-hosted-agents/responses/basic/main.py).
+This adaptation adds request-owned Entra clients, port-operations instructions,
+and loopback-only local binding. It explicitly selects Azure CLI locally and
+managed identity when hosted, propagates platform headers, and closes SDK clients
+per request. See [LICENSE](../LICENSE) for Microsoft's MIT notice.
+
+The azd project was initialized from the official
+[current 01-basic deployment scaffold](https://github.com/microsoft-foundry/foundry-samples/blob/main/samples/python/hosted-agents/agent-framework/responses/01-basic/azure.yaml)
+([original scaffold revision](https://github.com/microsoft-foundry/foundry-samples/blob/28731fe678455c0cf2b440765e4fb097ab634211/samples/python/hosted-agents/agent-framework/responses/01-basic/azure.yaml)).
+It was changed to reuse an existing project/model and a Python 3.13 remote code
+build, with no project/model provisioning declarations. The runtime follows the
+Agent Framework sample above, not the scaffold's older shared-client approach.
+Current upstream links follow `main`; this repository keeps its dependencies pinned.
+
+## Validation scope
+
+The 2026-11-16 Luna/Entra rehearsal passed locally and in Azure: hosted version 2
+streamed exactly `HOSTED_LUNA_OK` and completed successfully. Stored-response GET,
+random-reference history, isolation, and exact SSE text were checked locally;
+that rehearsal did not separately test remote multi-turn history.
+No new project, model, ACR, or manual role assignment was needed in that environment.
+
+Private reports/logs stay under ignored `artifacts\` and `.azure\`. These are
+historical results, not a service-availability guarantee; rerun before presenting.
+The optional evaluation suite was deferred, so no quality-evaluation or production
+readiness claim is implied. Local credentials use the subscription's directory
+when configured, otherwise the explicit tenant, because Azure CLI token requests
+reject specifying both.

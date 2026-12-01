@@ -1,5 +1,5 @@
 # Copyright (c) Microsoft. All rights reserved.
-# Adapted from 01-get-started/02_add_tools.py; see SOURCES.md.
+# Adapted from 01-get-started/02_add_tools.py; see README.md in this folder.
 """The model calls a deterministic, read-only Python tool with synthetic port data."""
 
 from agent_framework import Agent, tool
